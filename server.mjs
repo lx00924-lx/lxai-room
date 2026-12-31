@@ -107,6 +107,16 @@ const server = http.createServer(async (req, res) => {
       json(res, 200, { ok: true, state: room.stateSnapshot() });
       return;
     }
+    const newSessionMatch = req.method === 'POST' && p.match(/^\/api\/members\/([^/]+)\/new-session$/);
+    if (newSessionMatch) {
+      try {
+        const member = await room.newSession(decodeURIComponent(newSessionMatch[1]));
+        json(res, 200, { ok: true, member: { id: member.id, name: member.name, session_ref: member.session_ref } });
+      } catch (err) {
+        json(res, 400, { error: String(err?.message || err) });
+      }
+      return;
+    }
 
     if (req.method === 'GET') {
       const rel = p === '/' ? '/index.html' : p;

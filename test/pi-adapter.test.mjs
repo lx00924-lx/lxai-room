@@ -65,6 +65,15 @@ test('PiAdapter：JSONL 取最终 text、持久 session、参数正确', async (
   await adapter.send(member, '第二句');
   const args2 = JSON.parse(fs.readFileSync(argsFile, 'utf8'));
   assert.equal(args2[args2.indexOf('--session-id') + 1], saved.session_ref);
+
+  // 手动换会话：生成新 session id 并持久化，下一次发送使用新 id
+  const newSid = await adapter.newSession(member);
+  assert.match(newSid, /^pi-[a-z0-9-]+$/);
+  assert.notEqual(newSid, saved.session_ref);
+  assert.equal(store.getMember('pi').session_ref, newSid);
+  await adapter.send(member, '换会话后的第一句');
+  const args3 = JSON.parse(fs.readFileSync(argsFile, 'utf8'));
+  assert.equal(args3[args3.indexOf('--session-id') + 1], newSid);
 });
 
 test('PiAdapter：配置 tools 时走只读工具白名单 + append-system-prompt', async (t) => {

@@ -15,8 +15,9 @@
 - ✅ Pi 成员适配器（`pi --print --mode json` + 持久 session；默认 `--no-tools` 纯聊天，可配只读工具白名单）
 - ✅ 群聊会话不写回 `dsh-persona-memory` 的个人记忆库、不被日记定时器选中
 - ✅ agent 互聊软/硬上限：连续 agent 发言 ≥ soft 后只放行 urgency 5，≥ hard 物理停机；成员互 `@` 不再绕过 gate/上限
+- ✅ 成员面板「换会话」按钮：DSH 新建专用会话 / Pi 生成新 session id，新会话只带最近 30 条群聊原文（不压缩、不写摘要）
 - ⏳ OpenCode / Codex / WorkBuddy 适配器未接
-- ⏳ 换会话 / 上下文占用显示 / `room_read` 检索暂未做（MVP 之后再加）
+- ⏳ 上下文占用显示 / `room_read` 检索暂未做（MVP 之后再加）
 
 ## 运行
 

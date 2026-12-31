@@ -44,7 +44,7 @@
     els.members.innerHTML = ms.map((m) => {
       const active = state?.state?.active?.memberId === m.id;
       return `<div class="member ${m.enabled ? '' : 'disabled'}">
-        <div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="badge">${esc(m.harness)}${active ? ' · 发言中' : ''}</span></div>
+        <div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="badge">${esc(m.harness)}${active ? ' · 发言中' : ''}</span><button class="btn tiny new-session-btn" data-member="${esc(m.id)}">换会话</button></div>
         <div class="member-meta">id: ${esc(m.id)} · gate ${m.gate_seq} / agent ${m.agent_seq}<br>${m.session_ref ? 'session: ' + esc(String(m.session_ref).slice(0, 18)) + '…' : '尚未建会话'}</div>
       </div>`;
     }).join('');
@@ -119,6 +119,24 @@
     els.input.value = els.input.value.slice(0, start) + text + els.input.value.slice(end);
     els.input.focus();
     els.input.selectionStart = els.input.selectionEnd = start + text.length;
+  });
+  els.members.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.new-session-btn');
+    if (!btn) return;
+    const id = btn.dataset.member;
+    const m = memberById(id);
+    if (!confirm(`给「${m?.name || id}」换一个新会话？\n新会话只会带最近 30 条群聊原文，不压缩、不写摘要。`)) return;
+    btn.disabled = true;
+    try {
+      const resp = await fetch(`/api/members/${encodeURIComponent(id)}/new-session`, { method: 'POST' });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+      await loadState();
+    } catch (err) {
+      alert('换会话失败：' + (err?.message || err));
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   const es = new EventSource('/api/events');

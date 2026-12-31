@@ -65,6 +65,7 @@ textarea#input:focus { border-color: #3b82f6; }
 .btn.danger { background: #3a1d22; border-color: #7f2d39; color: #ffb4bd; padding: 5px 10px; font-size: 12px; }
 .btn.danger:hover { background: #4d222a; }
 .btn:disabled { opacity: 0.5; cursor: default; }
+.btn.tiny { padding: 2px 7px; font-size: 11px; border-radius: 5px; }
 
 .side-panel { width: 300px; flex: 0 0 300px; border-left: 1px solid #263241; background: #101720; display: flex; flex-direction: column; min-height: 0; }
 .side-block { padding: 12px 14px; border-bottom: 1px solid #1f2a37; }
