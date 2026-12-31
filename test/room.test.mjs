@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Store } from '../lib/store.mjs';
+import { Room } from '../lib/room.mjs';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitFor(fn, timeoutMs = 1500) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (await fn()) return;
+    await sleep(15);
+  }
+}
+
+function makeRoom(t, { gateFn, limits = {}, members = ['a', 'b'], replies = {}, fallbackMemberId = '' }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'room-test-'));
+  const store = new Store(path.join(dir, 'room.db'));
+  const roomId = 'main';
+  store.ensureRoom(roomId, '测试群', dir);
+  for (const id of members) {
+    store.upsertMember({ id, roomId, name: id.toUpperCase(), harness: 'mock', roleCard: '', config: {}, enabled: true });
+  }
+  const sent = [];
+  const adapters = new Map(members.map((id) => [id, {
+    async send(member) {
+      sent.push(member.id);
+      const r = replies[member.id];
+      return typeof r === 'function' ? r(sent.length) : (r ?? `${member.id} 发言`);
+    },
+    async cancel() {},
+  }]));
+  const config = {
+    roomName: '测试群',
+    gate: { mode: 'rule', debounceMs: 0, minUrgency: 3 },
+    limits: { maxNaturalPerUserTurn: 10, maxMemberNatural: 10, agentChainSoft: 4, agentChainHard: 6, ...limits },
+    fallbackMemberId,
+  };
+  const room = new Room({ store, roomId, config, adapters, gateFn });
+  t.after(() => {
+    room.stop();
+    store.close();
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* ignore */ }
+  });
+  return { room, store, roomId, sent };
+}
+
+test('用户 @ 直接叫醒；成员互 @ 不绕过 gate/上限', async (t) => {
+  let mode = 'user';
+  const gateFn = async ({ member, trigger }) => {
+    if (mode === 'agent_pass') return { action: 'PASS', urgency: 1, point: '' };
+    if (trigger.sender_kind === 'user') {
+      if ((trigger.mentions || []).includes(member.id)) return { action: 'SPEAK', urgency: 5, point: '被点名' };
+      if (member.id === 'a') return { action: 'SPEAK', urgency: 3, point: '想说话' };
+      return { action: 'PASS', urgency: 1, point: '' };
+    }
+    return { action: 'PASS', urgency: 1, point: '' };
+  };
+  const { room, store, roomId } = makeRoom(t, {
+    gateFn,
+    replies: { a: '@B 你看呢？', b: 'B 的回复' },
+  });
+
+  // 用户普通消息 -> gate 只叫醒 A；A 发言里 @B 不能绕过 gate 直接把 B 拉起来。
+  mode = 'user';
+  room.postUserMessage('开始讨论');
+  await waitFor(() => store.listMessages(roomId).length >= 2);
+  await sleep(150);
+  let msgs = store.listMessages(roomId);
+  assert.equal(msgs.length, 2, 'A 发言后不应因为 agent 互 @ 再叫醒 B');
+  assert.equal(msgs[1].sender_id, 'a');
+
+  // 用户 @B -> 直接叫醒 B（即使 gate 全 PASS）。
+  mode = 'agent_pass';
+  room.postUserMessage('@B 你说说');
+  await waitFor(() => store.listMessages(roomId).some((m) => m.seq > 2 && m.sender_id === 'b'));
+  msgs = store.listMessages(roomId);
+  assert.equal(msgs[msgs.length - 1].sender_id, 'b');
+});
+
+test('agent 互聊硬上限：连续 agent 发言到 chainHard 物理停机', async (t) => {
+  const gateFn = async () => ({ action: 'SPEAK', urgency: 5, point: '继续说' });
+  const { room, store, roomId, sent } = makeRoom(t, {
+    gateFn,
+    limits: { maxNaturalPerUserTurn: 20, maxMemberNatural: 20, agentChainSoft: 4, agentChainHard: 6 },
+    replies: { a: 'A 说', b: 'B 说' },
+  });
+  room.postUserMessage('开始');
+  await waitFor(() => store.listMessages(roomId).length >= 7);
+  await sleep(200);
+  const msgs = store.listMessages(roomId);
+  assert.equal(msgs.length, 7, '1 条用户消息 + 最多 6 条 agent 消息');
+  assert.equal(sent.length, 6);
+});
+
+test('agent 互聊软上限：达到 chainSoft 后只允许 urgency=5', async (t) => {
+  const gateFn = async () => ({ action: 'SPEAK', urgency: 4, point: '普通补充' });
+  const { room, store, roomId } = makeRoom(t, {
+    gateFn,
+    limits: { maxNaturalPerUserTurn: 20, maxMemberNatural: 20, agentChainSoft: 2, agentChainHard: 10 },
+    replies: { a: 'A 说', b: 'B 说' },
+  });
+  room.postUserMessage('开始');
+  await waitFor(() => store.listMessages(roomId).length >= 3);
+  await sleep(250);
+  const msgs = store.listMessages(roomId);
+  assert.equal(msgs.length, 3, '连续 2 条 agent 发言后 urgency=4 应被拦下');
+});
+
+test('全员 PASS 时兜底成员接话', async (t) => {
+  const gateFn = async () => ({ action: 'PASS', urgency: 1, point: '' });
+  const { room, store, roomId } = makeRoom(t, {
+    gateFn,
+    fallbackMemberId: 'a',
+    replies: { a: '兜底发言', b: 'B' },
+  });
+  room.postUserMessage('有人吗');
+  await waitFor(() => store.listMessages(roomId).length >= 2);
+  const msgs = store.listMessages(roomId);
+  assert.equal(msgs[1].sender_id, 'a');
+  assert.equal(msgs[1].content, '兜底发言');
+});

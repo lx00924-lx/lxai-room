@@ -110,8 +110,9 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       const rel = p === '/' ? '/index.html' : p;
-      const file = path.resolve(path.join(__dirname, 'public'), '.' + rel);
-      if (!file.startsWith(path.join(__dirname, 'public'))) { json(res, 403, { error: 'forbidden' }); return; }
+      const publicDir = path.resolve(path.join(__dirname, 'public'));
+      const file = path.resolve(publicDir, '.' + rel);
+      if (file !== publicDir && !file.startsWith(publicDir + path.sep)) { json(res, 403, { error: 'forbidden' }); return; }
       if (fs.existsSync(file) && fs.statSync(file).isFile()) {
         res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
         fs.createReadStream(file).pipe(res);

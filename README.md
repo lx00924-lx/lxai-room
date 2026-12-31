@@ -12,8 +12,10 @@
 - ✅ 双游标 `gate_seq` / `agent_seq`；`[PASS]` 弃权；@ 直接叫醒；用户发言全员 PASS 时兜底成员接话；自然发言上限 6 / 单人 2；急停
 - ✅ 本地网页（聊天 + 成员面板 + 发言意愿调试面板，SSE 实时刷新）
 - ✅ DSH 成员适配器（普通专用 DSH 会话；不是子代理，避免子代理每轮 settlement 通知刷主会话）
+- ✅ Pi 成员适配器（`pi --print --mode json` + 持久 session；默认 `--no-tools` 纯聊天，可配只读工具白名单）
 - ✅ 群聊会话不写回 `dsh-persona-memory` 的个人记忆库、不被日记定时器选中
-- ⏳ Pi / OpenCode / Codex 适配器未接
+- ✅ agent 互聊软/硬上限：连续 agent 发言 ≥ soft 后只放行 urgency 5，≥ hard 物理停机；成员互 `@` 不再绕过 gate/上限
+- ⏳ OpenCode / Codex / WorkBuddy 适配器未接
 - ⏳ 换会话 / 上下文占用显示 / `room_read` 检索暂未做（MVP 之后再加）
 
 ## 运行
@@ -55,9 +57,16 @@ room 服务在首次创建群聊 DSH 会话时会自动把 session id 写进 `~/
   - `minUrgency`: 3；`debounceMs`: 1200
 - `members`: 成员列表；每个成员有 `id / name / harness / enabled / roleCard / config`
   - `harness: "dsh"`：`config.sessionId` 指向群聊专用 DSH 会话；留空则首次发言时自动创建并登记跳过名单
+  - `harness: "pi"`：`config.cliPath` 可指定 Pi 的 `dist/bundle/cli.js`（不填会自动找）；`config.cwd` 固定工作目录（影响 Pi 的会话目录语义）；`config.tools` 留空 = `--no-tools` 纯聊天，填 `read,grep,find,ls` 可开只读工具；`config.sessionDir` 默认 `data/pi-sessions`
   - `harness: "mock"`：仅用于自测
 - `fallbackMemberId`: 用户发言后全员 PASS 时兜底叫醒的成员
-- `limits`: 每条用户消息后自然发言上限 / 单人上限 / agent 互聊软硬上限（当前 soft/hard 字段只记录，硬停逻辑下一步接）
+- `limits`: 每条用户消息后自然发言上限 / 单人上限 / agent 互聊软硬上限（`agentChainSoft` 到阈值后只放行 urgency=5，`agentChainHard` 到阈值物理停机）
+
+### Pi 成员
+
+先安装 Pi CLI（`npm install -g --ignore-scripts @earendil-works/pi-coding-agent`），配好 provider / API key（例如 `pi auth login <provider> --api-key` 或 `~/.pi/agent/auth.json`）后，把 `config.json` 里 `pi` 成员的 `enabled` 改成 `true` 并重启 room 服务即可。
+
+测试：`node --test`（在 `room/` 目录下跑，覆盖互 @ 上限、互聊软硬上限、兜底、Pi JSONL 解析/错误处理）。
 
 ## 设计要点（防止以后改歪）
 

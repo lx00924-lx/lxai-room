@@ -34,6 +34,18 @@
         "sessionId": "",
         "timeoutMs": 180000
       }
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "harness": "pi",
+      "enabled": false,
+      "roleCard": "你是群里的 Pi（独立 coding agent）。从代码实现和工程细节角度补充、挑错；不熟悉的事不要装懂，没有新信息就 PASS。",
+      "config": {
+        "cwd": "",
+        "tools": "",
+        "timeoutMs": 180000
+      }
     }
   ]
 }
