@@ -1,0 +1,39 @@
+{
+  "port": 3210,
+  "host": "127.0.0.1",
+  "roomName": "LxAI 群聊",
+  "workspace": "",
+  "dbPath": "data/room.db",
+  "gate": {
+    "mode": "openai",
+    "baseUrl": "http://104.168.30.71:3000/v1",
+    "apiKeyRef": "A_API_KEY",
+    "model": "smart-deepseek",
+    "timeoutMs": 30000,
+    "debounceMs": 1200,
+    "minUrgency": 3
+  },
+  "limits": {
+    "maxNaturalPerUserTurn": 6,
+    "maxMemberNatural": 2,
+    "agentChainSoft": 4,
+    "agentChainHard": 6
+  },
+  "fallbackMemberId": "dsh",
+  "members": [
+    {
+      "id": "dsh",
+      "name": "DSH",
+      "harness": "dsh",
+      "enabled": true,
+      "roleCard": "你是群里的 DSH（lead 的群聊代表）。你有 LxAI 项目的长期记忆和工具，负责从历史和现有实现角度指出问题、补充事实、核对别人的说法。不熟悉的事不要装懂；没有新信息就 PASS。",
+      "config": {
+        "baseUrl": "http://127.0.0.1:3080",
+        "workspacePath": "",
+        "title": "群聊 · LxAI",
+        "sessionId": "",
+        "timeoutMs": 180000
+      }
+    }
+  ]
+}

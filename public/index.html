@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LxAI 群聊</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="title-wrap">
+        <div class="logo">群</div>
+        <div>
+          <div id="room-name" class="room-name">LxAI 群聊</div>
+          <div id="room-sub" class="room-sub">加载中…</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="status-dot" class="dot idle"></span>
+        <span id="status-text">空闲</span>
+        <button id="stop-btn" class="btn danger" title="停止当前发言并清空本轮排队">急停</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chat-panel">
+        <div id="messages" class="messages"></div>
+        <div class="composer">
+          <div id="mention-bar" class="mention-bar"></div>
+          <div class="composer-row">
+            <textarea id="input" rows="2" placeholder="说点什么…  Enter 发送，Shift+Enter 换行；用 @成员名 直接点名"></textarea>
+            <button id="send-btn" class="btn primary">发送</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="side-block">
+          <div class="side-title">成员</div>
+          <div id="members" class="members"></div>
+        </div>
+        <div class="side-block grow">
+          <div class="side-title">发言意愿（调试）</div>
+          <div id="gate-log" class="gate-log"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
