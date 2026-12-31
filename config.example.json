@@ -32,6 +32,7 @@
         "workspacePath": "",
         "title": "群聊 · LxAI",
         "sessionId": "",
+        "contextWindow": 1000000,
         "timeoutMs": 180000
       }
     },

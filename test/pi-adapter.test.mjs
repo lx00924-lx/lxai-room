@@ -35,7 +35,7 @@ test('PiAdapter：JSONL 取最终 text、持久 session、参数正确', async (
     '  process.exit(0);',
     '}',
     'process.stdout.write(JSON.stringify({ type: "session", version: 3, id: "s1" }) + "\\n");',
-    'process.stdout.write(JSON.stringify({ type: "message_end", message: { role: "assistant", content: [{ type: "thinking", thinking: "想" }, { type: "text", text: "群聊回复 ok" }], stopReason: "stop" } }) + "\\n");',
+    'process.stdout.write(JSON.stringify({ type: "message_end", message: { role: "assistant", content: [{ type: "thinking", thinking: "想" }, { type: "text", text: "群聊回复 ok" }], stopReason: "stop", usage: { input: 120, output: 8, cacheRead: 0, cacheWrite: 0, totalTokens: 128 } } }) + "\\n");',
   ].join('\n'), 'utf8');
 
   process.env.FAKE_PI_ARGS_FILE = argsFile;
@@ -46,6 +46,8 @@ test('PiAdapter：JSONL 取最终 text、持久 session、参数正确', async (
   const adapter = new PiAdapter(member, store);
   const reply = await adapter.send(member, '你好');
   assert.equal(reply, '群聊回复 ok');
+  assert.equal(adapter.getUsage().totalTokens, 128);
+  assert.equal(adapter.getUsage().inputTokens, 120);
 
   const saved = store.getMember('pi');
   assert.match(saved.session_ref, /^pi-[a-z0-9-]+$/);

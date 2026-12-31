@@ -43,9 +43,16 @@
     const ms = state?.state?.members || [];
     els.members.innerHTML = ms.map((m) => {
       const active = state?.state?.active?.memberId === m.id;
+      const u = m.usage;
+      let usageText = '';
+      if (u && u.totalTokens) {
+        const k = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n));
+        usageText = `上下文 ~${k(u.totalTokens)} tok`;
+        if (u.contextWindow) usageText += ` / ${k(u.contextWindow)}（${Math.min(999, Math.round(u.totalTokens / u.contextWindow * 100))}%）`;
+      }
       return `<div class="member ${m.enabled ? '' : 'disabled'}">
         <div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="badge">${esc(m.harness)}${active ? ' · 发言中' : ''}</span><button class="btn tiny new-session-btn" data-member="${esc(m.id)}">换会话</button></div>
-        <div class="member-meta">id: ${esc(m.id)} · gate ${m.gate_seq} / agent ${m.agent_seq}<br>${m.session_ref ? 'session: ' + esc(String(m.session_ref).slice(0, 18)) + '…' : '尚未建会话'}</div>
+        <div class="member-meta">id: ${esc(m.id)} · gate ${m.gate_seq} / agent ${m.agent_seq}<br>${m.session_ref ? 'session: ' + esc(String(m.session_ref).slice(0, 18)) + '…' : '尚未建会话'}${usageText ? '<br>' + esc(usageText) : ''}</div>
       </div>`;
     }).join('');
     els.mentionBar.innerHTML = ms.filter((m) => m.enabled).map((m) => `<button class="mention-chip" data-mention="${esc(m.name)}">@${esc(m.name)}</button>`).join('')

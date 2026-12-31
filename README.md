@@ -17,7 +17,8 @@
 - ✅ agent 互聊软/硬上限：连续 agent 发言 ≥ soft 后只放行 urgency 5，≥ hard 物理停机；成员互 `@` 不再绕过 gate/上限
 - ✅ 成员面板「换会话」按钮：DSH 新建专用会话 / Pi 生成新 session id，新会话只带最近 30 条群聊原文（不压缩、不写摘要）
 - ⏳ OpenCode / Codex / WorkBuddy 适配器未接
-- ⏳ 上下文占用显示 / `room_read` 检索暂未做（MVP 之后再加）
+- ✅ 成员面板显示最近一次上下文用量（DSH 从 assistant/message usage 取、Pi 从 JSON usage 取；成员 `config.contextWindow` 可配，用于显示百分比）
+- ⏳ `room_read` 检索暂未做（MVP 之后再加）
 
 ## 运行
 

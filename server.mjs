@@ -33,6 +33,9 @@ for (const m of config.members || []) {
   adapters.set(m.id, createAdapter(saved, store));
 }
 
+// 启动时补读一次各成员最近的 usage（DSH 从最近 assistant/message 事件里取）。
+await Promise.all([...adapters.values()].map((a) => a.refreshUsage?.().catch(() => {}) ?? Promise.resolve()));
+
 const room = new Room({ store, roomId: ROOM_ID, config, adapters });
 const sseClients = new Set();
 
