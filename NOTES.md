@@ -1,6 +1,6 @@
 # room 开发进度 / 交接笔记
 
-> 最后更新：2027-01-01 03:40（夜间自动推进）
+> 最后更新：2027-01-01 04:05（夜间自动推进）
 
 ## 现在能跑的
 
@@ -16,6 +16,7 @@
 - agent 互聊软/硬上限：连续 agent 发言 ≥ `agentChainSoft` 只放行 urgency=5，≥ `agentChainHard` 物理停机；成员互 `@` 不再绕过上限
 - 手动换会话：成员面板「换会话」按钮 / `POST /api/members/:id/new-session`；DSH 新建专用会话并登记跳过记忆写回，Pi 生成新 session id；新会话游标回退到最近 30 条原文；发言中拒绝、防并发
 - 上下文用量显示：DSH 从 `assistant/message.data.usage` 取、Pi 从 JSON `usage` 取；成员 `config.contextWindow` 可选（本机 DSH 配 1M）
+- 提示词字符预算：`limits.maxPromptChars`（默认 24000），超了从最旧未读开始省略、至少保留最新一条；成员面板用量 ≥70% 黄色、≥85% 红色
 - 原文查询 API：`GET /api/messages?afterSeq=&beforeSeq=&sender=&q=&limit=`、`GET /api/messages/:seq`；LIKE 通配符已转义；只有带工具能力的成员提示词里才注入查询指针
 - 测试：`test/room.test.mjs`（互 @ / 软硬上限 / 兜底 / 查询 / 换会话）、`test/pi-adapter.test.mjs`（Pi JSONL 解析、参数、错误、换会话、usage）
 
@@ -24,10 +25,12 @@
 - **OpenCode CLI 2.3.2**：`opencode run --format json --session ses_... --model ...` 可用，JSON 事件流含 `step_start` / `error` 等；但当前可用模型受限：
   - `opencode/deepseek-v4.1-flash-free` → 429 `FreeUsageLimitError`（免费额度用尽）
   - `aws-quick/quick-fast` → 503 `model_not_found`（无可用通道）
+  - `aws-quick/deepseek-v4.1-flash` → 同样 `No available channel` 持续 retry
   - 探测会话：`ses_room_probe_20270101024630`、`ses_room_probe_20270101024646`（都在 room 项目下）
 - **WorkBuddy 5.13.2**：桌面 Electron 应用，但安装目录里带 CLI：
   - 入口：`F:\work Buddy\WorkBuddy\versions\5.13.2\resources\app.asar.unpacked\cli\dist\codebuddy-lite-wb.mjs`（CodeBuddy Code v2.185.0）
   - `node <入口> --help` 可用，支持 `-p/--print --output-format json --resume <sessionId> --model ... --tools ...`
+  - 还支持 `--session-id <uuid>`、`--resume-create-missing`、`--system-prompt`、`--append-system-prompt`
   - 未登录时 `-p` 报 `Authentication required. Please use /login command...`（CLI 不认桌面 App 的登录态；需要用户自己登录/配 key）
   - 桌面 App 的 IPC 端点在 `C:\Users\lx\.workbuddy\wbipc\endpoint.json`（命名管道，未深入）
 
