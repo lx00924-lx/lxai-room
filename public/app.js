@@ -50,9 +50,11 @@
         usageText = `上下文 ~${k(u.totalTokens)} tok`;
         if (u.contextWindow) usageText += ` / ${k(u.contextWindow)}（${Math.min(999, Math.round(u.totalTokens / u.contextWindow * 100))}%）`;
       }
+      const usagePct = (u?.totalTokens && u?.contextWindow) ? u.totalTokens / u.contextWindow : 0;
+      const usageClass = usagePct >= 0.85 ? 'usage-danger' : (usagePct >= 0.7 ? 'usage-warn' : '');
       return `<div class="member ${m.enabled ? '' : 'disabled'}">
         <div class="member-top"><span class="member-name">${esc(m.name)}</span><span class="badge">${esc(m.harness)}${active ? ' · 发言中' : ''}</span><button class="btn tiny new-session-btn" data-member="${esc(m.id)}">换会话</button></div>
-        <div class="member-meta">id: ${esc(m.id)} · gate ${m.gate_seq} / agent ${m.agent_seq}<br>${m.session_ref ? 'session: ' + esc(String(m.session_ref).slice(0, 18)) + '…' : '尚未建会话'}${usageText ? '<br>' + esc(usageText) : ''}</div>
+        <div class="member-meta">id: ${esc(m.id)} · gate ${m.gate_seq} / agent ${m.agent_seq}<br>${m.session_ref ? 'session: ' + esc(String(m.session_ref).slice(0, 18)) + '…' : '尚未建会话'}${usageText ? `<br><span class="usage ${usageClass}">${esc(usageText)}</span>` : ''}</div>
       </div>`;
     }).join('');
     els.mentionBar.innerHTML = ms.filter((m) => m.enabled).map((m) => `<button class="mention-chip" data-mention="${esc(m.name)}">@${esc(m.name)}</button>`).join('')

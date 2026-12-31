@@ -64,6 +64,7 @@ room 服务在首次创建群聊 DSH 会话时会自动把 session id 写进 `~/
   - `harness: "mock"`：仅用于自测
 - `fallbackMemberId`: 用户发言后全员 PASS 时兜底叫醒的成员
 - `limits`: 每条用户消息后自然发言上限 / 单人上限 / agent 互聊软硬上限（`agentChainSoft` 到阈值后只放行 urgency=5，`agentChainHard` 到阈值物理停机）
+- `limits.maxPromptChars`: 单次成员提示词里群聊原文的字符预算（默认 24000；超了从最旧未读开始略，至少保留最新一条）
 
 ### Pi 成员
 

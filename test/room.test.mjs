@@ -164,3 +164,15 @@ test('手动换会话：拒绝发言中的成员；换完游标回退最近 30 �
   assert.equal(m.agent_seq, 10);
   assert.equal(room.skipSeq.has('a'), false);
 });
+
+test('提示词字符预算：超长时从最旧未读开始省略，保留最新一条', async (t) => {
+  const gateFn = async () => ({ action: 'PASS', urgency: 1, point: '' });
+  const { room } = makeRoom(t, { gateFn, limits: { maxPromptChars: 200 } });
+  const msgs = Array.from({ length: 10 }, (_, i) => ({
+    seq: i + 1, sender_kind: 'user', sender_name: 'lx', content: `消息${i + 1} ` + 'x'.repeat(50),
+  }));
+  const prompt = room.buildPrompt({ id: 'a', name: 'A', harness: 'mock', role_card: '' }, msgs);
+  assert.ok(prompt.includes('[10] lx'));
+  assert.ok(!prompt.includes('[1] lx'));
+  assert.match(prompt, /更早的 \d+ 条未读略/);
+});
