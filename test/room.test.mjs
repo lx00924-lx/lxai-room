@@ -30,6 +30,7 @@ function makeRoom(t, { gateFn, limits = {}, members = ['a', 'b'], replies = {}, 
       const r = replies[member.id];
       return typeof r === 'function' ? r(sent.length) : (r ?? `${member.id} 发言`);
     },
+    async newSession() { return ''; },
     async cancel() {},
   }]));
   const config = {
@@ -136,4 +137,30 @@ test('原文查询：按发言人 / 关键词 / seq 区间过滤', async (t) => 
   const byRange = store.searchMessages(roomId, { afterSeq: 1 });
   assert.equal(byRange.length, 1);
   assert.equal(byRange[0].seq, 2);
+});
+
+test('原文查询：LIKE 通配符按字面匹配', async (t) => {
+  const gateFn = async () => ({ action: 'PASS', urgency: 1, point: '' });
+  const { store, roomId } = makeRoom(t, { gateFn, replies: {} });
+  for (const content of ['进度 100% 完成', 'gate_seq 变量', 'gateXseq 变量']) {
+    store.appendMessage(roomId, { senderId: 'lx', senderName: 'lx', senderKind: 'user', content });
+  }
+  assert.equal(store.searchMessages(roomId, { q: '100%' }).length, 1);
+  assert.equal(store.searchMessages(roomId, { q: 'gate_seq' }).length, 1);
+});
+
+test('手动换会话：拒绝发言中的成员；换完游标回退最近 30 条且清 skip', async (t) => {
+  const gateFn = async () => ({ action: 'PASS', urgency: 1, point: '' });
+  const { room, store, roomId } = makeRoom(t, { gateFn, replies: {} });
+  for (let i = 1; i <= 40; i++) {
+    store.appendMessage(roomId, { senderId: 'lx', senderName: 'lx', senderKind: 'user', content: `消息 ${i}` });
+  }
+  room.active = { memberId: 'a', reason: 'gate', startedAt: Date.now() };
+  await assert.rejects(() => room.newSession('a'), /正在发言中/);
+  room.active = null;
+  room.skipSeq.set('a', 40);
+  const m = await room.newSession('a');
+  assert.equal(m.gate_seq, 10);
+  assert.equal(m.agent_seq, 10);
+  assert.equal(room.skipSeq.has('a'), false);
 });

@@ -72,6 +72,7 @@ test('PiAdapter：JSONL 取最终 text、持久 session、参数正确', async (
   const newSid = await adapter.newSession(member);
   assert.match(newSid, /^pi-[a-z0-9-]+$/);
   assert.notEqual(newSid, saved.session_ref);
+  assert.equal(adapter.getUsage(), null, '换会话后旧会话的 usage 必须清空');
   assert.equal(store.getMember('pi').session_ref, newSid);
   await adapter.send(member, '换会话后的第一句');
   const args3 = JSON.parse(fs.readFileSync(argsFile, 'utf8'));
