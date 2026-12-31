@@ -18,7 +18,8 @@
 - ✅ 成员面板「换会话」按钮：DSH 新建专用会话 / Pi 生成新 session id，新会话只带最近 30 条群聊原文（不压缩、不写摘要）
 - ⏳ OpenCode / Codex / WorkBuddy 适配器未接
 - ✅ 成员面板显示最近一次上下文用量（DSH 从 assistant/message usage 取、Pi 从 JSON usage 取；成员 `config.contextWindow` 可配，用于显示百分比）
-- ⏳ `room_read` 检索暂未做（MVP 之后再加）
+- ✅ 原文查询接口：`GET /api/messages?afterSeq=&beforeSeq=&sender=&q=&limit=` 与 `GET /api/messages/:seq`（成员提示词里也带了这个指针，DSH 可用 curl 查更早原文）
+- ⏳ FTS5 全文索引暂未做（先用 LIKE，几万条以内足够）
 
 ## 运行
 

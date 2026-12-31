@@ -83,6 +83,23 @@ const server = http.createServer(async (req, res) => {
       json(res, 200, room.snapshot());
       return;
     }
+    if (req.method === 'GET' && p === '/api/messages') {
+      const afterSeq = Number(url.searchParams.get('afterSeq') || 0) || 0;
+      const beforeSeq = Number(url.searchParams.get('beforeSeq') || 0) || 0;
+      const sender = (url.searchParams.get('sender') || '').trim();
+      const q = (url.searchParams.get('q') || '').trim();
+      const limit = Number(url.searchParams.get('limit') || 100) || 100;
+      const messages = store.searchMessages(ROOM_ID, { afterSeq, beforeSeq, sender, q, limit });
+      json(res, 200, { ok: true, latestSeq: store.latestSeq(ROOM_ID), messages });
+      return;
+    }
+    const messageSeqMatch = req.method === 'GET' && p.match(/^\/api\/messages\/(\d+)$/);
+    if (messageSeqMatch) {
+      const msg = store.getMessage(Number(messageSeqMatch[1]));
+      if (!msg || msg.room_id !== ROOM_ID) { json(res, 404, { error: '消息不存在' }); return; }
+      json(res, 200, { ok: true, message: msg });
+      return;
+    }
     if (req.method === 'GET' && p === '/api/events') {
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',

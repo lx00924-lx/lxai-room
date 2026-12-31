@@ -122,3 +122,18 @@ test('全员 PASS 时兜底成员接话', async (t) => {
   assert.equal(msgs[1].sender_id, 'a');
   assert.equal(msgs[1].content, '兜底发言');
 });
+
+test('原文查询：按发言人 / 关键词 / seq 区间过滤', async (t) => {
+  const gateFn = async () => ({ action: 'PASS', urgency: 1, point: '' });
+  const { room, store, roomId } = makeRoom(t, { gateFn, replies: {} });
+  room.postUserMessage('关于缓存的讨论');
+  room.postUserMessage('另一个话题');
+  const byQ = store.searchMessages(roomId, { q: '缓存' });
+  assert.equal(byQ.length, 1);
+  assert.match(byQ[0].content, /缓存/);
+  const bySender = store.searchMessages(roomId, { sender: 'lx' });
+  assert.equal(bySender.length, 2);
+  const byRange = store.searchMessages(roomId, { afterSeq: 1 });
+  assert.equal(byRange.length, 1);
+  assert.equal(byRange[0].seq, 2);
+});
