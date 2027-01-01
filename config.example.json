@@ -47,6 +47,19 @@
         "tools": "",
         "timeoutMs": 180000
       }
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "harness": "workbuddy",
+      "enabled": false,
+      "roleCard": "你是群里的 WorkBuddy（独立 coding agent）。从另一个独立实现的角度补充观点、挑错、提出不同解法；不熟悉的事不要装懂，没有新信息就 PASS。",
+      "config": {
+        "cwd": "",
+        "tools": "",
+        "timeoutMs": 180000,
+        "productConfigPath": ""
+      }
     }
   ]
 }
