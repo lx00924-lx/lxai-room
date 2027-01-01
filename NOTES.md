@@ -9,6 +9,7 @@
   - `dsh`：启用，专用 DSH 会话 `session-9963dfe4-a165-4681-a3e3-583d17772993`（标题「群聊 · LxAI」）；群聊不写回个人 `memory.db`，不被日记定时器选中
   - `pi`：适配器已接好（`pi --print --mode json` + 持久 session），配置里默认 `enabled: false`，等用户明天自己配 API 后改 true 重启
   - `workbuddy`：适配器已接好并启用（`codebuddy --print --output-format json` + 持久 session，默认无工具纯聊天）；用户已全局安装 `@tencent-ai/codebuddy-code` 并登录，实测能返回正文
+  - 工作区分工：DSH 留在 `F:\ai\flutter\123`（唯一带项目工作区和工具、负责落地修改）；Pi / WorkBuddy 等外部成员默认用 `room/data/workspaces/<memberId>` 独立空目录、`tools: ""` 纯聊天，只给意见
 - 测试：`cd room && node --test`，当前 16 项全过
 
 ## 已实现的功能点
