@@ -37,7 +37,7 @@
   - 安装目录自带的是精简无 TUI 的 `codebuddy-lite-wb.mjs`，`/login` 无法交互；改用官方完整包 `@tencent-ai/codebuddy-code`（全局安装），配合 `ACC_PRODUCT_CONFIG_PATH` 指向 WorkBuddy 的 `cli/product.json` 后，交互 `/login` 登录成功
   - 适配器实测：`codebuddy --print --output-format json` 输出 JSON 数组，取最后一条 `type=result` 的 `result` 作为正文；首轮 `--session-id <uuid>`，续轮 `--resume <uuid> --resume-create-missing`（会话文件丢失时自动用同 id 重开）；usage 的 `input_tokens` 已含 `cache_read_input_tokens`，total 按 `input+output` 算
   - Gemini 复核后修了 6 处：预填 sessionId 写回 DB、CLI 改写 session_id 时以回报为准、JSON 数组前后杂讯容错、错误轮 usage 不覆盖上一轮、productConfigPath 存在性校验、急停与重建会话竞态
-- **OpenCode 2.3.x**：CLI `opencode run` 直连免费模型会 429；桌面版后台服务（`127.0.0.1:28894`）走 `opencode api` 可正常用桌面版免费额度（实测 `opencode/flint-v1.1-free` 返回 ok）。适配器走服务 API：创建会话 → 设置模型 → 发 prompt → 轮询 `/api/session/:id` → 取 `/message` 最后一条 assistant 的 text。注意会话 permissions 全量 deny 会走无工具通道并 429；保留默认工具协议、只禁 edit/shell/browser/skill 才正常。usage 取 assistant.tokens：input+output+reasoning+cache.read+cache.write
+- **OpenCode 2.3.x**：CLI 和桌面版都提供免费额度（实测 `opencode/flint-v1.1-free`）。⚠️ 实测坑：CLI `opencode run` 如果传自定义 `--session ses_room_probe_...`（带下划线/非服务生成的 id）会返回 429 `FreeUsageLimitError`；不传 `--session` 用自动生成的 id 正常返回 `ok`，续接同一 session 也正常。桌面版后台服务（`127.0.0.1:28894`）走 `opencode api` 同样正常。Room 适配器走服务 API：创建会话 → 设置模型 → 发 prompt → 轮询 `/api/session/:id` → 取 `/message` 最后一条 assistant 的 text。注意会话 permissions 全量 deny 会走无工具通道并 429；保留默认工具协议、只禁 edit/shell/browser/skill 才正常。usage 取 assistant.tokens：input+output+reasoning+cache.read+cache.write
   - 桌面 App 的 IPC 端点在 `C:\Users\lx\.workbuddy\wbipc\endpoint.json`（命名管道，未深入）
 
 ## 下一步可做
