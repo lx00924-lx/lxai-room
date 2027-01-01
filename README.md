@@ -72,19 +72,22 @@ room 服务在首次创建群聊 DSH 会话时会自动把 session id 写进 `~/
 
 先安装 Pi CLI（`npm install -g --ignore-scripts @earendil-works/pi-coding-agent`），配好 provider / API key（例如 `pi auth login <provider> --api-key` 或 `~/.pi/agent/auth.json`）后，把 `config.json` 里 `pi` 成员的 `enabled` 改成 `true` 并重启 room 服务即可。
 
+### WorkBuddy 成员
+
+先全局安装完整 CLI（`npm install -g @tencent-ai/codebuddy-code`），运行 `codebuddy` 进入交互界面后输入 `/login` 完成登录；如果要用 WorkBuddy 桌面账号的端点，把 `config.json` 里 `workbuddy.config.productConfigPath` 指向 WorkBuddy 安装目录的 `cli/product.json`（例如 `...\WorkBuddy\versions\<版本>\resources\app.asar.unpacked\cli\product.json`）。默认 `config.tools` 为空走纯聊天；`config.cwd` 默认 `data/workbuddy-cwd`。
+
 测试：`node --test`（在 `room/` 目录下跑，覆盖互 @ 上限、互聊软硬上限、兜底、Pi / WorkBuddy JSON 解析与错误处理）。
 
 ## 设计要点（防止以后改歪）
 
 1. **群聊记忆和个人记忆分开**：room 自己的 `data/room.db` 是群共享原文日志；`memory.db` 只记我和 lx 的个人对话。群聊 DSH 会话的 id 在 `~/.dsh/room-sessions.json` 里，记忆插件命中就跳过写回，也不让它成为日记定时器的目标会话。
 2. **主会话不会跑进群聊**：群成员表里只有专用群聊会话 id，没有主会话 id；主会话没有发群消息的工具。主会话与群聊成员之间只有 `send_message` 私聊通道。
-3. **不压缩**：room 日志只追加；换会话（后续做）只给角色卡 + 最近原文 + 查原文的指针，不写摘要。
+3. **不压缩**：room 日志只追加；换会话只把游标回退到最近 30 条群聊原文，配合角色卡与查原文的指针，不写摘要。
 4. **发言意愿门只决定「想不想说」**：不替成员写内容；完整成员被叫醒后读完上下文可以 `[PASS]` 弃权；1 分（捧场）按 PASS 拦；最近发过言的成员门槛加码到 4。
 5. **所有 gate 判断记 `gate_log`**，只在网页右侧调试面板展示，不进正式聊天。
 
 ## 下一步
 
-- 接 Pi 适配器（Pi CLI 已装，API key 待用户明天配置）
-- 接 OpenCode / Codex 适配器
-- 补 agent 互聊软/硬上限的物理停机（目前只按自然发言总数 6 限制）
-- 网页显示成员上下文占用、手动换新会话按钮
+- Pi：适配器已接好，等用户配置 API 后把 `pi.enabled` 改 `true` 实测
+- OpenCode：等可用模型/额度；Codex：适配器尚未接
+- 可选：FTS5 全文索引（目前 LIKE 已够用）、自动换会话策略、更多 UI 打磨
