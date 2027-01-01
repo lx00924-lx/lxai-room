@@ -1,6 +1,6 @@
 # room 开发进度 / 交接笔记
 
-> 最后更新：2027-01-02 00:50（接入 WorkBuddy 适配器）
+> 最后更新：2027-01-02 02:40（接入 OpenCode 适配器）
 
 ## 现在能跑的
 
@@ -9,8 +9,9 @@
   - `dsh`：启用，专用 DSH 会话 `session-9963dfe4-a165-4681-a3e3-583d17772993`（标题「群聊 · LxAI」）；群聊不写回个人 `memory.db`，不被日记定时器选中
   - `pi`：适配器已接好（`pi --print --mode json` + 持久 session），配置里默认 `enabled: false`，等用户明天自己配 API 后改 true 重启
   - `workbuddy`：适配器已接好并启用（`codebuddy --print --output-format json` + 持久 session，默认无工具纯聊天）；用户已全局安装 `@tencent-ai/codebuddy-code` 并登录；room 固定 `model: hy4.1-flash` + `effort: high`（免费 0 积分，模型仅支持 high 思考）
-  - 工作区分工：DSH 留在 `F:\ai\flutter\123`（唯一带项目工作区和工具、负责落地修改）；Pi / WorkBuddy 等外部成员默认用 `room/data/workspaces/<memberId>` 独立空目录、`tools: ""` 纯聊天，只给意见
-- 测试：`cd room && node --test`，当前 16 项全过
+  - `opencode`：适配器已接好并启用，走 OpenCode 桌面版后台服务 API（`opencode api`），模型 `opencode/flint-v1.1-free`；禁 edit/shell/browser/skill，空工作区；需要桌面版保持运行
+  - 工作区分工：DSH 留在 `F:\ai\flutter\123`（唯一带项目工作区和工具、负责落地修改）；Pi / WorkBuddy / OpenCode 等外部成员默认用 `room/data/workspaces/<memberId>` 独立空目录，只给意见
+- 测试：`cd room && node --test`，当前 18 项全过
 
 ## 已实现的功能点
 
@@ -20,7 +21,7 @@
 - 上下文用量显示：DSH 从 `assistant/message.data.usage` 取、Pi 从 JSON `usage` 取；成员 `config.contextWindow` 可选（本机 DSH 配 1M）
 - 提示词字符预算：`limits.maxPromptChars`（默认 24000），超了从最旧未读开始省略、至少保留最新一条；成员面板用量 ≥70% 黄色、≥85% 红色
 - 原文查询 API：`GET /api/messages?afterSeq=&beforeSeq=&sender=&q=&limit=`、`GET /api/messages/:seq`；LIKE 通配符已转义；只有带工具能力的成员提示词里才注入查询指针
-- 测试：`test/room.test.mjs`（互 @ / 软硬上限 / 兜底 / 查询 / 换会话）、`test/pi-adapter.test.mjs`（Pi JSONL 解析、参数、错误、换会话、usage）、`test/workbuddy-adapter.test.mjs`（WorkBuddy JSON 解析、续接会话、usage、错误、换会话）
+- 测试：`test/room.test.mjs`（互 @ / 软硬上限 / 兜底 / 查询 / 换会话）、`test/pi-adapter.test.mjs`（Pi JSONL 解析、参数、错误、换会话、usage）、`test/workbuddy-adapter.test.mjs`（WorkBuddy JSON 解析、续接会话、usage、错误、换会话）、`test/opencode-adapter.test.mjs`（OpenCode 服务 API 会话、权限、续接、usage、错误）
 
 ## 外部 harness 探测结果（2027-01-01 凌晨）
 
@@ -36,13 +37,13 @@
   - 安装目录自带的是精简无 TUI 的 `codebuddy-lite-wb.mjs`，`/login` 无法交互；改用官方完整包 `@tencent-ai/codebuddy-code`（全局安装），配合 `ACC_PRODUCT_CONFIG_PATH` 指向 WorkBuddy 的 `cli/product.json` 后，交互 `/login` 登录成功
   - 适配器实测：`codebuddy --print --output-format json` 输出 JSON 数组，取最后一条 `type=result` 的 `result` 作为正文；首轮 `--session-id <uuid>`，续轮 `--resume <uuid> --resume-create-missing`（会话文件丢失时自动用同 id 重开）；usage 的 `input_tokens` 已含 `cache_read_input_tokens`，total 按 `input+output` 算
   - Gemini 复核后修了 6 处：预填 sessionId 写回 DB、CLI 改写 session_id 时以回报为准、JSON 数组前后杂讯容错、错误轮 usage 不覆盖上一轮、productConfigPath 存在性校验、急停与重建会话竞态
+- **OpenCode 2.3.x**：CLI `opencode run` 直连免费模型会 429；桌面版后台服务（`127.0.0.1:28894`）走 `opencode api` 可正常用桌面版免费额度（实测 `opencode/flint-v1.1-free` 返回 ok）。适配器走服务 API：创建会话 → 设置模型 → 发 prompt → 轮询 `/api/session/:id` → 取 `/message` 最后一条 assistant 的 text。注意会话 permissions 全量 deny 会走无工具通道并 429；保留默认工具协议、只禁 edit/shell/browser/skill 才正常。usage 取 assistant.tokens：input+output+reasoning+cache.read+cache.write
   - 桌面 App 的 IPC 端点在 `C:\Users\lx\.workbuddy\wbipc\endpoint.json`（命名管道，未深入）
 
 ## 下一步可做
 
 1. 用户明天配好 Pi API（`pi auth login <provider> --api-key` 或 `~/.pi/agent/auth.json`），把 `config.json` 里 `pi.enabled` 改 true 后实测三方群聊
-2. 若用户选好 OpenCode 可用模型，可照 PiAdapter 写 `OpenCodeAdapter`（建议同样走 JSONL + 持久 session + 默认无工具）
-3. 可选：FTS5 全文索引（目前 LIKE 已够几万条）、群聊摘要/换会话前自动总结、更多 UI 打磨
+2. 可选：Codex 适配器（此前探测 `codex exec` 3 分钟无输出，未接）；FTS5 全文索引（目前 LIKE 已够几万条）、群聊摘要/换会话前自动总结、更多 UI 打磨
 
 ## 注意
 

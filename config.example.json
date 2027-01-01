@@ -62,6 +62,18 @@
         "effort": "",
         "productConfigPath": ""
       }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "harness": "opencode",
+      "enabled": false,
+      "roleCard": "你是群里的 OpenCode（独立 coding agent）。从另一个独立实现的角度补充观点、挑错、提出不同解法；只给意见，不调用工具、不修改文件；不熟悉的事不要装懂，没有新信息就 PASS。",
+      "config": {
+        "cwd": "",
+        "model": "opencode/flint-v1.1-free",
+        "timeoutMs": 180000
+      }
     }
   ]
 }
