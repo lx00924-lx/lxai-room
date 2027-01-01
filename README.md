@@ -62,7 +62,7 @@ room 服务在首次创建群聊 DSH 会话时会自动把 session id 写进 `~/
 - `members`: 成员列表；每个成员有 `id / name / harness / enabled / roleCard / config`
   - `harness: "dsh"`：`config.sessionId` 指向群聊专用 DSH 会话；留空则首次发言时自动创建并登记跳过名单
   - `harness: "pi"`：`config.cliPath` 可指定 Pi 的 `dist/bundle/cli.js`（不填会自动找）；`config.cwd` 留空默认 `data/workspaces/pi`（每个外部成员一个独立空目录）；`config.tools` 留空 = `--no-tools` 纯聊天，填 `read,grep,find,ls` 可开只读工具；`config.sessionDir` 默认 `data/pi-sessions`
-  - `harness: "workbuddy"`：先全局安装 `@tencent-ai/codebuddy-code` 并登录；`config.cliPath` 可指定 `bin/codebuddy`（不填自动找全局安装）；`config.cwd` 留空默认 `data/workspaces/workbuddy`；`config.tools` 留空 = 纯聊天；`config.productConfigPath` 可指向 WorkBuddy 安装目录的 `cli/product.json` 以使用 WorkBuddy 账号端点
+  - `harness: "workbuddy"`：先全局安装 `@tencent-ai/codebuddy-code` 并登录；`config.cliPath` 可指定 `bin/codebuddy`（不填自动找全局安装）；`config.cwd` 留空默认 `data/workspaces/workbuddy`；`config.tools` 留空 = 纯聊天；`config.model` 指定模型（免费模型如 `hy4.1-flash`、`deepseek-v4.1-flash`、`glm-5.3-flash`）；`config.effort` 指定思考深度（`minimal/low/medium/high/xhigh/max`，模型支持范围为准）；`config.productConfigPath` 可指向 WorkBuddy 安装目录的 `cli/product.json` 以使用 WorkBuddy 账号端点
   - `harness: "mock"`：仅用于自测
 - `fallbackMemberId`: 用户发言后全员 PASS 时兜底叫醒的成员
 - `limits`: 每条用户消息后自然发言上限 / 单人上限 / agent 互聊软硬上限（`agentChainSoft` 到阈值后只放行 urgency=5，`agentChainHard` 到阈值物理停机）

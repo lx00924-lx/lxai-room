@@ -51,6 +51,7 @@ test('WorkBuddyAdapter：解析 JSON 结果、续接会话、usage 口径正确'
   const { store, member } = setup(t, {
     cliPath: fake, cwd: dir, timeoutMs: 5000,
     productConfigPath: productConfig,
+    model: 'hy4.1-flash', effort: 'high',
   });
   const adapter = new WorkBuddyAdapter(member, store);
   const reply = await adapter.send(member, '你好');
@@ -68,6 +69,8 @@ test('WorkBuddyAdapter：解析 JSON 结果、续接会话、usage 口径正确'
   assert.ok(args.includes('--tools='));
   assert.ok(args.includes('--system-prompt'));
   assert.equal(args[args.indexOf('--system-prompt') + 1], '你是群里的 WorkBuddy。');
+  assert.equal(args[args.indexOf('--model') + 1], 'hy4.1-flash');
+  assert.equal(args[args.indexOf('--effort') + 1], 'high');
   assert.equal(args[args.indexOf('--session-id') + 1], saved.session_ref);
   assert.equal(args[args.length - 2], '--');
   assert.equal(args[args.length - 1], '你好');

@@ -58,6 +58,8 @@
         "cwd": "",
         "tools": "",
         "timeoutMs": 180000,
+        "model": "",
+        "effort": "",
         "productConfigPath": ""
       }
     }
