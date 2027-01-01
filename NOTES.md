@@ -9,7 +9,7 @@
   - `dsh`：启用，专用 DSH 会话 `session-9963dfe4-a165-4681-a3e3-583d17772993`（标题「群聊 · LxAI」）；群聊不写回个人 `memory.db`，不被日记定时器选中
   - `pi`：适配器已接好（`pi --print --mode json` + 持久 session），配置里默认 `enabled: false`，等用户明天自己配 API 后改 true 重启
   - `workbuddy`：适配器已接好并启用（`codebuddy --print --output-format json` + 持久 session，默认无工具纯聊天）；用户已全局安装 `@tencent-ai/codebuddy-code` 并登录，实测能返回正文
-- 测试：`cd room && node --test`，当前 14 项全过
+- 测试：`cd room && node --test`，当前 16 项全过
 
 ## 已实现的功能点
 
@@ -33,7 +33,8 @@
   - `node <入口> --help` 可用，支持 `-p/--print --output-format json --resume <sessionId> --model ... --tools ...`
   - 还支持 `--session-id <uuid>`、`--resume-create-missing`、`--system-prompt`、`--append-system-prompt`
   - 安装目录自带的是精简无 TUI 的 `codebuddy-lite-wb.mjs`，`/login` 无法交互；改用官方完整包 `@tencent-ai/codebuddy-code`（全局安装），配合 `ACC_PRODUCT_CONFIG_PATH` 指向 WorkBuddy 的 `cli/product.json` 后，交互 `/login` 登录成功
-  - 适配器实测：`codebuddy --print --output-format json` 输出 JSON 数组，取最后一条 `type=result` 的 `result` 作为正文；首轮 `--session-id <uuid>`，续轮 `--resume <uuid>`；usage 的 `input_tokens` 已含 `cache_read_input_tokens`，total 按 `input+output` 算
+  - 适配器实测：`codebuddy --print --output-format json` 输出 JSON 数组，取最后一条 `type=result` 的 `result` 作为正文；首轮 `--session-id <uuid>`，续轮 `--resume <uuid> --resume-create-missing`（会话文件丢失时自动用同 id 重开）；usage 的 `input_tokens` 已含 `cache_read_input_tokens`，total 按 `input+output` 算
+  - Gemini 复核后修了 6 处：预填 sessionId 写回 DB、CLI 改写 session_id 时以回报为准、JSON 数组前后杂讯容错、错误轮 usage 不覆盖上一轮、productConfigPath 存在性校验、急停与重建会话竞态
   - 桌面 App 的 IPC 端点在 `C:\Users\lx\.workbuddy\wbipc\endpoint.json`（命名管道，未深入）
 
 ## 下一步可做
